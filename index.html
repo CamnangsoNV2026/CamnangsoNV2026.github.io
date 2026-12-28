@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cẩm nang số tương tác: Tự đọc hiểu văn bản mới</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Noto+Serif:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<style>
+:root{--bg:#f6efe0;--card:#fffaf0;--ink:#3b2f25;--moss:#4b5e3a;--moss2:#e3ead6;--brown:#7a5a3c;--line:#decfb2;--okc:#2f6b3a;--noc:#9a3a2a;--okbg:#e2efd9;--nobg:#f6dcd4;--hint:#f3e8c8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1f1b16;--card:#2a251e;--ink:#f1e8d8;--moss:#a9c48a;--moss2:#33402a;--brown:#d2b48c;--line:#4a4033;--okc:#9fd08a;--noc:#f0a090;--okbg:#2c3d26;--nobg:#4a2a24;--hint:#3a3322;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1f1b16;--card:#2a251e;--ink:#f1e8d8;--moss:#a9c48a;--moss2:#33402a;--brown:#d2b48c;--line:#4a4033;--okc:#9fd08a;--noc:#f0a090;--okbg:#2c3d26;--nobg:#4a2a24;--hint:#3a3322;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--ink);font-family:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:16px;line-height:1.6;margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:10}
+.hd{position:sticky;top:env(safe-area-inset-top,0px);background:var(--card);border-bottom:2px solid var(--line);z-index:20}
+.ttl{padding:10px 16px 4px;font-weight:700;color:var(--moss);font-size:15px;letter-spacing:.03em}
+.ttl small{display:block;font-weight:400;color:var(--brown);font-size:12px;letter-spacing:0}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:6px 12px 10px}
+.tab{flex:none;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;min-height:44px}
+.tab.on{background:var(--moss);color:var(--card);border-color:var(--moss);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.goal{background:var(--moss2);border-left:6px solid var(--moss);border-radius:12px;padding:12px 14px;margin-bottom:16px}
+.h2{font-weight:700;font-size:18px;color:var(--moss);margin:18px 0 8px}
+.btn,.btn2,.opt{font:inherit;min-height:48px;border-radius:12px;padding:10px 16px;cursor:pointer}
+.btn{background:var(--moss);color:var(--card);border:0;font-weight:600}
+.btn2{background:transparent;color:var(--moss);border:2px solid var(--moss);font-weight:600}
+.big{width:100%;margin:24px 0 16px;font-size:17px;min-height:56px}
+.opt{display:block;width:100%;text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--line);margin-bottom:8px}
+.opt.ok{background:var(--okbg);border-color:var(--okc)}.opt.no{background:var(--nobg);border-color:var(--noc)}
+.fb{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:15px}
+.fb.ok{background:var(--okbg);color:var(--okc)}.fb.no{background:var(--nobg);color:var(--noc)}.fb.hint{background:var(--hint)}
+.inp{font:inherit;min-height:48px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.row{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed var(--line);cursor:pointer}
+.row input{width:24px;height:24px;margin-top:2px;accent-color:var(--moss);flex:none}
+.exm{margin-top:4px;padding:6px 10px;background:var(--hint);border-radius:8px;font-size:14px;color:var(--brown)}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin-bottom:6px}.bar i{display:block;height:100%;background:var(--moss);transition:width .3s}
+.txt{font-family:'Noto Serif','Times New Roman',Georgia,serif;font-size:17px;line-height:1.75;border-left:4px solid var(--brown);padding-left:12px;margin:8px 0 16px;white-space:pre-line}
+.step{display:flex;gap:12px;align-items:flex-start}.num{flex:none;width:36px;height:36px;border-radius:50%;background:var(--moss);color:var(--card);font-weight:700;display:flex;align-items:center;justify-content:center}
+.arrow{text-align:center;color:var(--brown);font-size:20px;line-height:1.2}
+.col{border-radius:14px;padding:12px 14px;margin-bottom:10px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const {useState}=React;const h=htm.bind(React.createElement);
+const norm=s=>s.trim().toLowerCase().replace(/\s+/g," ");
+
+const Goal=({t})=>h`<div className="goal"><div className="font-bold mb-1">🎯 Mục tiêu cần đạt</div><div>${t}</div></div>`;
+
+function Q({q}){
+  const[v,setV]=useState(null),[t,setT]=useState(""),[d,setD]=useState(false);
+  const f=!!q.f,op=!!q.g,ok=f?q.f.some(a=>norm(a)===norm(t)):v===q.a,show=(f||op)?d:v!==null;
+  return h`<div className="card mb-3"><p className="font-semibold mb-2">${q.q}</p>
+  ${f?h`<div className="flex gap-2"><input className="inp" value=${t} placeholder="Điền từ vào đây…" onChange=${e=>{setT(e.target.value);setD(false)}}/><button className="btn" onClick=${()=>setD(true)}>Kiểm tra</button></div>`
+  :op?h`<div><textarea className="inp" rows="3" placeholder="Em viết câu trả lời của mình…" value=${t} onChange=${e=>setT(e.target.value)}></textarea><button className="btn2 w-full mt-2" onClick=${()=>setD(true)}>Xem gợi ý trả lời</button></div>`
+  :q.o.map((o,i)=>h`<button key=${i} className=${"opt "+(v===i?(i===q.a?"ok":"no"):"")} onClick=${()=>setV(i)}>${o}</button>`)}
+  ${show&&(op?h`<div className="fb hint">💡 Gợi ý: ${q.g} (Không có đáp án duy nhất, em so sánh với bài viết của mình.)</div>`:h`<div className=${"fb "+(ok?"ok":"no")}>${ok?"✅ Chính xác! ":"❌ Chưa đúng. "}${q.w}${!ok&&h`<div className="mt-1">💡 Tự soi lại: ${q.s}</div>`}</div>`)}</div>`;
+}
+
+function Check({items,title,hint,done}){
+  const[c,setC]=useState({}),[ex,setEx]=useState(false);
+  const n=items.filter((_,i)=>c[i]).length,all=n===items.length;
+  return h`<div className="card mb-4"><div className="flex justify-between items-center mb-2"><b>${title}</b><span className="text-sm">${n}/${items.length}</span></div>
+  <div className="bar"><i style=${{width:(n/items.length*100)+"%"}}></i></div>
+  ${items.map((it,i)=>h`<label key=${i} className="row"><input type="checkbox" checked=${!!c[i]} onChange=${()=>setC({...c,[i]:!c[i]})}/><span><b>${it.t}</b>${ex&&h`<div className="exm">✍️ ${it.e}</div>`}</span></label>`)}
+  <div className=${"fb "+(all?"ok":"hint")}>${all?(done||"🎉 Em đã tick đủ! Tự soi lại: ô nào em cũng chỉ ra được dẫn chứng trong văn bản chứ?"):(hint||"💡 Tự soi lại: trước khi tick, hãy tìm một dẫn chứng trong văn bản.")}</div>
+  <button className="btn2 mt-3 w-full" onClick=${()=>setEx(!ex)}>${ex?"Ẩn":"Xem"} ví dụ mẫu đã điền bảng kiểm</button></div>`;
+}
+
+const Page=({goal,next,last,children})=>h`<div><${Goal} t=${goal}/>${children}<button className="btn big" onClick=${next}>${last?"Hoàn thành cẩm nang ✔":"Hoàn thành & Sang Chương tiếp theo >>"}</button></div>`;
+
+const STEPS=[["Trước khi đọc","Nhìn nhan đề, tên tác giả; đoán xem văn bản nói về điều gì."],["Đọc lần 1","Đọc lướt để nắm ý chung; gạch chân từ ngữ lạ."],["Đọc sâu","Đọc chậm lần 2, dùng bảng kiểm để tìm dẫn chứng."],["Sau khi đọc","Tóm tắt, nêu cảm nhận và liên hệ với bản thân."]];
+const Q1=[
+{q:"Bước nào dùng để đoán nội dung qua nhan đề và tác giả?",o:["Trước khi đọc","Đọc sâu","Sau khi đọc"],a:0,w:"Đoán trước giúp em đọc có mục đích.",s:"Em đã nhìn nhan đề trước khi đọc nội dung chưa?"},
+{q:"Em nên dùng bảng kiểm vào lúc nào?",o:["Chỉ khi nộp bài","Ở bước Đọc sâu","Trước khi đọc"],a:1,w:"Bảng kiểm giúp tìm dẫn chứng khi đọc kĩ.",s:"Em đã dùng bảng kiểm để đối chiếu với văn bản chưa?"},
+{q:"Gặp từ lạ ở lần đọc đầu tiên, em nên làm gì?",o:["Bỏ cả đoạn","Gạch chân rồi đọc tiếp để đoán nghĩa","Dừng hẳn, tra từ điển từng từ"],a:1,w:"Gạch chân rồi đoán qua ngữ cảnh giúp mạch đọc không đứt.",s:"Em đã thử đoán nghĩa từ lạ qua câu xung quanh chưa?"}];
+const C1=({next})=>h`<${Page} next=${next} goal="Em hiểu vì sao cần tự đọc và nhớ được 4 bước đọc một văn bản lạ.">
+<div className="h2">Vì sao phải tự đọc?</div>
+<div className="card"><ul className="list-disc pl-5 space-y-1"><li>Đề kiểm tra thường dùng văn bản em chưa học.</li><li>Tự đọc giúp em hiểu bằng suy nghĩ của chính mình.</li><li>Đọc nhiều, tự đọc đúng cách thì cảm thụ văn chương tốt hơn.</li></ul></div>
+<div className="h2">Quy trình 4 bước đọc văn bản lạ</div>
+${STEPS.map((s,i)=>h`<div key=${i}><div className="card step"><div className="num">${i+1}</div><div><b>${s[0]}</b><div className="text-[15px]">${s[1]}</div></div></div>${i<3&&h`<div className="arrow">⬇</div>`}</div>`)}
+<div className="h2">Mini-quiz kiểm tra nhanh</div>${Q1.map((q,i)=>h`<${Q} key=${i} q=${q}/>`)}</${Page}>`;
+
+const TI=[
+{t:"Xác định ngôi kể (thứ nhất hay thứ ba)",e:"Ngôi thứ nhất: người kể xưng “tôi”."},
+{t:"Tóm tắt cốt truyện trong 3–5 câu",e:"Cậu bé trồng cây mai, chờ mãi, đến Tết mai mới nở."},
+{t:"Nêu nhân vật chính và 2 chi tiết về nhân vật",e:"Cậu bé: ngày nào cũng tưới cây; không bỏ cuộc dù phải chờ lâu."},
+{t:"Chỉ ra bối cảnh (thời gian, không gian)",e:"Sân nhà nhỏ, những ngày cuối năm."},
+{t:"Tìm một chi tiết đặc sắc và nêu tác dụng",e:"Nụ mai đầu tiên hé nở: biểu tượng cho thành quả của sự kiên nhẫn."},
+{t:"Nêu chủ đề và liên hệ bản thân",e:"Kiên nhẫn sẽ được đền đáp; em từng kiên trì luyện chữ đẹp."}];
+const TX1=`Chiều mưa, tôi đứng co ro dưới mái hiên trường, nhìn dòng người vội vã. Bà ngoại xuất hiện ở cổng, tay cầm chiếc ô cũ đã bạc màu, nghiêng gần hết về phía tôi. Suốt quãng đường về, vai bà ướt sũng mà bà chỉ cười: “Bà quen rồi, mưa không làm bà cảm đâu.” Về đến nhà, tôi mới thấy bà khẽ run khi cởi áo. Tôi lặng lẽ pha cốc trà gừng, lần đầu hiểu rằng có những yêu thương không nói thành lời, chỉ nằm trong cách một chiếc ô nghiêng về phía người mình thương.`;
+const Q2=[
+{q:"1. Truyện được kể theo ngôi nào?",o:["Ngôi thứ nhất","Ngôi thứ ba"],a:0,w:"Người kể xưng “tôi” nên là ngôi thứ nhất.",s:"Tìm đại từ xưng hô của người kể trong đoạn trích."},
+{q:"2. Chi tiết chiếc ô nghiêng về phía “tôi” cho thấy điều gì?",o:["Bà muốn khoe chiếc ô","Bà thương cháu, chịu ướt thay cháu","Bà không biết dùng ô"],a:1,w:"Bà ướt vai để cháu khô: tình thương thể hiện bằng hành động.",s:"Bà đã nói gì và làm gì khi mưa? Hai điều đó có khớp nhau không?"},
+{q:"3. Điền từ: Tình yêu thương của bà được thể hiện qua chiếc … nghiêng về phía cháu.",f:["ô","chiếc ô"],w:"Đúng là chi tiết “chiếc ô”, một hình ảnh giản dị mà giàu ý nghĩa.",s:"Đọc lại câu cuối của đoạn trích."}];
+function TextLab({list}){
+  const[i,setI]=useState(0),x=list[i];
+  return h`<div><div className="h2">Thực hành: chọn văn bản</div>
+  ${list.length>8?h`<select className="inp mb-3" value=${i} onChange=${e=>setI(+e.target.value)}>${list.map((t,k)=>h`<option key=${k} value=${k}>${k+1}. ${t.t}</option>`)}</select>`:h`<div className="flex gap-2 flex-wrap mb-3">${list.map((t,k)=>h`<button key=${k} className=${"tab"+(k===i?" on":"")} onClick=${()=>setI(k)}>${k+1}. ${t.t}</button>`)}</div>`}
+  <div className="text-sm mb-2" style=${{color:"var(--brown)"}}>${x.m}</div>
+  ${x.b?h`<div className="txt">${x.b}</div>`:h`<div className="card mb-3" style=${{background:"var(--hint)"}}>📄 ${x.n}</div>`}
+  ${x.u&&h`<a className="btn2 block text-center mb-3" style=${{textDecoration:"none",paddingTop:12}} href=${x.u} target="_blank" rel="noopener">🔗 ${x.l}</a>`}
+  ${x.q.map((q,k)=>h`<${Q} key=${i+"-"+k} q=${q}/>`)}</div>`;
+}
+const BP=[
+{q:"1. Truyện được kể theo ngôi nào?",o:["Ngôi thứ nhất","Ngôi thứ ba"],a:0,w:"Người kể xưng “tôi”, ngồi ăn phở và quan sát hai cha con.",s:"Tìm đại từ xưng hô của người kể."},
+{q:"2. Vì sao bốn người chỉ gọi hai bát phở?",o:["Quán đã hết phở","Hai người cha nhường phần cho con để tiết kiệm tiền","Hai người cha không thích ăn phở"],a:1,w:"Hai người cha chỉ định ăn suất cơm rẻ ven đường để dành tiền cho con.",s:"Đọc lại đoạn tả người cha đếm tiền trong ví."},
+{q:"3. Chi tiết người cha đếm từng tờ tiền lẻ, chỉ dám nuốt nước miếng cho thấy điều gì?",o:["Người cha keo kiệt","Cuộc sống nghèo khó và tình thương con thầm lặng","Người cha không đói"],a:1,w:"Hành động nhỏ nói lên sự hi sinh mà không cần lời.",s:"Người cha làm gì và không làm gì khi nghe mùi phở?"},
+{q:"4. Điền từ: Hôm nay, chúng nợ cha … nghìn đồng.",f:["ba mươi","30"],w:"Đó là tiền hai bát phở, nhưng “món nợ” của con với cha còn lớn hơn rất nhiều.",s:"Tìm con số ở gần cuối truyện."},
+{q:"5. Vì sao hai cậu con không dám khen phở ngon?",o:["Phở không ngon","Các em thương cha và lo lắng về tiền, về kì thi","Các em đang giận cha"],a:1,w:"Sự im lặng cho thấy các em hiểu chuyện, biết nghĩ cho cha.",s:"Gương mặt các em được tả như thế nào khi nhìn cha trả tiền?"},
+{q:"6. (Câu mở) Việc lặp lại câu hỏi “Bạn có bao giờ…” ở đầu và cuối truyện có tác dụng gì?",g:"Tạo kết cấu đầu cuối tương ứng, mời người đọc tự suy ngẫm về tình cha con và sự hi sinh thầm lặng.",s:""}];
+const NCQ=[
+{q:"1. Hoạt đối diện với khó khăn, thiếu thốn bằng cách nào?",o:["Luôn mỉm cười và lạc quan","Than thở, oán trách","Nhờ người khác giúp đỡ"],a:0,w:"Hoạt tin rằng cau có, buồn nản không giúp ích gì, nên chọn mỉm cười theo lời cha dạy.",s:"Hoạt nói gì khi trời mưa làm hỏng chuyến đi chơi?"},
+{q:"2. Điền từ: Hoạt tự trêu cái mũi đỏ của mình giống quả …",f:["cà chua","cà-chua","cà-chua"],w:"Hoạt kể những “truyện cổ tích” vui về cái mũi cà chua để làm mọi người cười.",s:"Tìm chi tiết Hoạt bảo bạn “đấm vào quả cà chua”."},
+{q:"3. Theo người kể, thế nào cũng là một thứ can đảm ít người có?",o:["Lặng lẽ chịu đau, lấy nụ cười che nỗi buồn riêng","Xông vào lửa cứu người","Học giỏi nhất lớp"],a:0,w:"Người kể cho rằng mỉm cười để người khác khỏi buồn lây cũng là một dạng can đảm.",s:"Đọc lại đoạn người kể nói vì sao càng ngẫm càng phục Hoạt."}];
+const HDT=[
+{q:"1. Tâm trạng chủ yếu của Liên khi nhìn phố huyện lúc chiều tàn là gì?",o:["Buồn man mác, thương cảm","Giận dữ","Vui tươi, háo hức"],a:0,w:"Không gian chiều tàn, tiếng ếch nhái, người nghèo nhặt nhạnh khiến Liên buồn và thương.",s:"Những âm thanh, hình ảnh nào mở đầu truyện?"},
+{q:"2. Chuyến tàu đêm đối với hai chị em có ý nghĩa gì?",o:["Gợi thế giới sáng rực, náo nhiệt, đối lập với phố huyện tối tăm","Là nỗi sợ hãi","Là phương tiện về quê"],a:0,w:"Chuyến tàu mang đến chút ánh sáng và hi vọng về cuộc sống khác.",s:"So sánh ánh sáng của đoàn tàu với bóng tối ở phố huyện."}];
+const DTQ=[
+{q:"1. Nhân vật Hộ giằng xé giữa điều gì?",o:["Tình thương gia đình và hoài bão nghệ thuật","Tiền bạc và danh vọng","Quê nhà và thành phố"],a:0,w:"Hộ muốn viết tác phẩm có giá trị nhưng vì cơm áo phải viết vội để nuôi vợ con.",s:"Hộ viết vội như thế nào và cảm thấy ra sao?"},
+{q:"2. Hộ thấy mình sống thế nào?",o:["Một cuộc sống thừa, không như mình mong muốn","Rất hạnh phúc, đủ đầy","Chỉ lo chơi bời"],a:0,w:"Nhan đề “Đời thừa” nói lên nỗi đau của người trí thức sống không đúng khả năng và ước mơ.",s:"Nghĩ về ý nghĩa của nhan đề."}];
+const DMQ=[
+{q:"1. Truyện đối chiếu hai nhà văn Độ và Hoàng ở điểm nào?",o:["Cách nhìn người nông dân và cuộc kháng chiến","Quê hương","Nghề nghiệp"],a:0,w:"Độ nhìn thấy cái đẹp, cái tốt ở người dân; Hoàng nhìn bằng định kiến, coi thường.",s:"Hai nhân vật nhìn người dân ở làng như thế nào?"},
+{q:"2. Nhan đề “Đôi mắt” mang ý nghĩa gì?",o:["Cách nhìn, quan điểm nhìn người và cuộc sống","Vẻ đẹp đôi mắt của nhân vật","Tên một địa danh"],a:0,w:"“Đôi mắt” là hình ảnh nói về cách nhìn, nhận thức của người nghệ sĩ trước con người và cuộc sống.",s:"Hai nhân vật Độ và Hoàng có cùng một “đôi mắt” khi nhìn người dân không?"}];
+const GEN=[
+{q:"1. Xác định ngôi kể của truyện và nêu một dẫn chứng.",g:"Tìm đại từ xưng hô của người kể. Nếu người kể xưng “tôi” là ngôi thứ nhất; nếu kể về nhân vật bằng tên hoặc “anh, chị, cô…” từ bên ngoài thì thường là ngôi thứ ba.",s:""},
+{q:"2. Chọn một chi tiết em thấy đặc sắc nhất và nêu tác dụng.",g:"Trả lời ba bước: chi tiết là gì, nó cho thấy điều gì về nhân vật hoặc hoàn cảnh, em cảm nhận thế nào.",s:""},
+{q:"3. Nêu chủ đề của truyện bằng một câu.",g:"Chủ đề là điều tác giả muốn nói qua truyện (về con người, cuộc sống). Đối chiếu với nhan đề và kết truyện.",s:""}];
+const PD="Văn bản thuộc phạm vi công cộng tại Việt Nam. Em mở toàn văn ở nút bên dưới, đọc theo 4 bước, dùng bảng kiểm phía trên rồi trả lời câu hỏi.";
+const NCU="https://vi.wikisource.org/wiki/T%C3%A1c_gia:Nam_Cao",TLU="https://vi.wikisource.org/wiki/T%C3%A1c_gia:Th%E1%BA%A1ch_Lam";
+const LK="Mở trang tác giả trên Wikisource, tìm đúng tên truyện";
+const MORE=[
+{t:"Nụ cười",m:"Nam Cao, 1941 (bản in Hoa Mai, số 6). Nguồn: Wikisource. Mức gợi ý: Dễ.",n:PD,u:"https://vi.wikisource.org/wiki/N%E1%BB%A5_c%C6%B0%E1%BB%9Di_(Nam_Cao)",l:"Đọc toàn văn trên Wikisource",q:NCQ},
+{t:"Hai đứa trẻ",m:"Thạch Lam, tập Nắng trong vườn (1938). Mức gợi ý: Khó.",n:PD,u:TLU,l:LK,q:HDT},
+{t:"Đời thừa",m:"Nam Cao, 1943. Mức gợi ý: Khó.",n:PD,u:NCU,l:LK,q:DTQ},
+{t:"Đôi mắt",m:"Nam Cao, 1948. Mức gợi ý: Khó.",n:PD,u:NCU,l:LK,q:DMQ},
+{t:"Trăng sáng",m:"Nam Cao, 1942. Mức: giáo viên xếp sau khi đọc.",n:PD,u:NCU,l:LK,q:GEN},
+{t:"Một bữa no",m:"Nam Cao, 1943. Mức: giáo viên xếp sau khi đọc.",n:PD,u:NCU,l:LK,q:GEN},
+{t:"Những trẻ khốn nạn",m:"Nam Cao, 1942. Mức: giáo viên xếp sau khi đọc.",n:PD,u:NCU,l:LK,q:GEN},
+{t:"Người đầm",m:"Thạch Lam, tập Nắng trong vườn (1938). Mức: giáo viên xếp sau khi đọc.",n:PD,u:TLU,l:LK,q:GEN},
+{t:"Cuốn sách bỏ quên",m:"Thạch Lam, tập Nắng trong vườn (1938). Mức: giáo viên xếp sau khi đọc.",n:PD,u:TLU,l:LK,q:GEN},
+{t:"Kẻ bại trận",m:"Thạch Lam, tập Gió đầu mùa (1937). Mức: giáo viên xếp sau khi đọc.",n:PD,u:TLU,l:LK,q:GEN}];
+const MTQ=[
+{q:"1. Hai nhân vật chính của truyện là ai?",o:["Lãm (người lính lái xe) và Nguyệt (cô thanh niên xung phong)","Phùng và Đẩu","Tnú và Mai"],a:0,w:"Truyện kể câu chuyện tình lãng mạn thời chiến của Lãm và Nguyệt.",s:"Nghề nghiệp của hai nhân vật là gì?"},
+{q:"2. Nguyệt làm việc gì trên tuyến đường mà xe của Lãm đi qua?",o:["Rải đá, sửa đường cho xe đi","Lái xe tải","Làm y tá ở bệnh viện"],a:0,w:"Nguyệt là thanh niên xung phong, cùng đồng đội rải đá giữ đường dưới bom đạn.",s:"Nhớ lại lời Nguyệt nói về việc rải đá."},
+{q:"3. Nhan đề “Mảnh trăng cuối rừng” gợi điều gì?",o:["Vẻ đẹp ẩn kín trong tâm hồn Nguyệt và chuyện tình như trò ú tim","Cảnh trăng ở cuối khu rừng","Tên một địa danh"],a:0,w:"“Nguyệt” nghĩa là trăng; hình ảnh mảnh trăng gợi vẻ đẹp trong sáng của cô gái giữa chiến tranh.",s:"Tên nhân vật có liên quan gì đến nhan đề?"}];
+const BTQ=[
+{q:"1. Truyện “Bức tranh” được nhận xét là cuộc tự vấn về điều gì?",o:["Đạo đức và nhân cách con người","Cách vẽ tranh","Chuyện làm ăn"],a:0,w:"Truyện đặt ra sự tự vấn lương tâm về đạo đức, nhân cách của người họa sĩ.",s:"Nhân vật họa sĩ tự nhìn lại mình như thế nào?"},
+{q:"2. Chi tiết người chiến sĩ quay lại cứu họa sĩ trượt chân giữa dòng suối cho thấy điều gì?",o:["Lòng nhân hậu, tinh thần trách nhiệm","Sự sợ hãi","Sự thờ ơ"],a:0,w:"Dù từng bị từ chối, anh vẫn nhận thồ tranh và quay lại cứu người họa sĩ.",s:"Thái độ của người chiến sĩ với họa sĩ trước và sau khi bị từ chối."}];
+const CTQ=[
+{q:"1. Cảnh “chiếc thuyền ngoài xa” mà Phùng chụp được có điểm gì đặc biệt?",o:["Đẹp như tranh, nhưng phía sau là sự thật khác","Đáng sợ ngay từ đầu","Buồn tẻ, nhạt nhòa"],a:0,w:"Phùng thấy vẻ đẹp toàn bích, rồi chứng kiến cảnh người chồng đánh vợ khi thuyền vào bờ.",s:"So sánh điều Phùng thấy từ xa với điều anh thấy khi thuyền cập bờ."},
+{q:"2. Vì sao người đàn bà hàng chài không bỏ người chồng vũ phu?",o:["Chị cần người đàn ông chèo chống con thuyền và thương các con","Chị sợ bị người khác chê cười","Chị không biết đường lên bờ"],a:0,w:"Chị cam chịu vì cuộc mưu sinh trên biển và vì thương con.",s:"Chị đã nói gì với chánh án Đẩu?"}];
+const VNQ=[
+{q:"1. Tràng “nhặt” được vợ trong hoàn cảnh nào?",o:["Nạn đói năm 1945, chỉ nhờ vài bát bánh đúc","Ngày hội làng","Khi đi làm ăn xa"],a:0,w:"Trong nạn đói, người phụ nữ theo Tràng chỉ vì vài bát bánh đúc và lời nói đùa.",s:"Chi tiết nào cho thấy cái đói bao trùm xóm ngụ cư?"},
+{q:"2. Nồi cháo cám bà cụ Tứ nấu cho thấy điều gì?",o:["Dù đói khổ, bà vẫn hướng tới hi vọng và thương con","Gia đình sung túc","Bà không thương con dâu"],a:0,w:"Bà cụ Tứ dùng nồi cháo cám để đón nàng dâu, vẫn nói chuyện về tương lai.",s:"Bà cụ nói gì với con dâu trong bữa cháo cám?"}];
+const RXQ=[
+{q:"1. Hình ảnh rừng xà nu tượng trưng cho điều gì?",o:["Sức sống bền bỉ và sự đoàn kết của dân làng Tây Nguyên","Cảnh yên bình","Sự hoang vắng"],a:0,w:"Những cây xà nu bị bom đạn tàn phá vẫn vươn lên, như người dân Xô Man.",s:"Rừng xà nu bị bom đạn thế nào mà vẫn sống?"},
+{q:"2. Sau khi vợ con bị giết và tay bị đốt, Tnú hiểu ra điều gì?",o:["Phải cầm giáo, cầm súng chống kẻ thù","Phải rời bản","Phải im lặng chờ đợi"],a:0,w:"Cụ Mết nói “chúng nó đã cầm súng, mình phải cầm giáo”; Tnú đi theo con đường đấu tranh.",s:"Cụ Mết nói gì với dân làng?"}];
+const CRN="Truyện còn trong thời hạn bảo hộ bản quyền nên cẩm nang không đăng toàn văn. Em đọc bản in hoặc nguồn do giáo viên cung cấp, đọc theo 4 bước, dùng bảng kiểm phía trên rồi trả lời câu hỏi.";
+const MORE2=[
+{t:"Mảnh trăng cuối rừng",m:"Nguyễn Minh Châu, in trong tập Những vùng trời khác nhau (NXB Quân đội nhân dân, 1970); tên ban đầu “Mảnh trăng”.",n:CRN,q:MTQ},
+{t:"Bức tranh",m:"Nguyễn Minh Châu, 1982; in trong tập Người đàn bà trên chuyến tàu tốc hành (1983).",n:CRN,q:BTQ},
+{t:"Chiếc thuyền ngoài xa",m:"Nguyễn Minh Châu, viết năm 1983. Mức gợi ý: Khó (lớp 9 trở lên).",n:CRN,q:CTQ},
+{t:"Vợ nhặt",m:"Kim Lân, in trong tập Con chó xấu xí (1962). Mức gợi ý: Khó (lớp 9 trở lên).",n:CRN,q:VNQ},
+{t:"Rừng xà nu",m:"Nguyễn Trung Thành (Nguyên Ngọc), 1965. Mức gợi ý: Khó (lớp 9 trở lên).",n:CRN,q:RXQ},
+{t:"Người đàn bà trên chuyến tàu tốc hành",m:"Nguyễn Minh Châu, tập truyện cùng tên (1983). Mức: giáo viên xếp sau khi đọc.",n:CRN,q:GEN},
+{t:"Phiên chợ Giát",m:"Nguyễn Minh Châu. Mức: giáo viên xếp sau khi đọc.",n:CRN,q:GEN},
+{t:"Muối của rừng",m:"Nguyễn Huy Thiệp. Mức: giáo viên xếp sau khi đọc.",n:CRN,q:GEN},
+{t:"Một người Hà Nội",m:"Nguyễn Khải. Mức: giáo viên xếp sau khi đọc.",n:CRN,q:GEN},
+{t:"Mùa lạc",m:"Nguyễn Khải. Mức: giáo viên xếp sau khi đọc.",n:CRN,q:GEN}];
+const T2=[
+{t:"Chiếc ô của bà",m:"Văn bản minh họa tự soạn. Mức: Dễ. Hợp lớp 6–7.",b:TX1,q:Q2},
+{t:"Bát phở",m:"Phong Điệp, Hà Nội, 6–7–2007. Mức: Trung bình. Hợp lớp 8–9.",n:"Truyện có thể còn được bảo hộ bản quyền nên cẩm nang không đăng toàn văn. Em đọc bản in hoặc nguồn do giáo viên cung cấp, rồi trả lời các câu hỏi dưới đây.",q:BP},...MORE,...MORE2];
+const C2=({next})=>h`<${Page} next=${next} goal="Em biết dùng bảng kiểm để tự đọc hiểu một truyện ngắn và trả lời câu hỏi có dẫn chứng.">
+<${Check} items=${TI} title="Bảng kiểm đọc hiểu Truyện"/>
+<${TextLab} list=${T2}/></${Page}>`;
+const PI=[
+{t:"Xác định thể thơ",e:"Lục bát: câu 6 chữ xen câu 8 chữ."},
+{t:"Nhận ra vần và nhịp",e:"Vần chân “mưa – giờ”; nhịp 2/2/2."},
+{t:"Tìm hình ảnh nổi bật",e:"Giọt mưa đầu mùa, hạt sương trên lá."},
+{t:"Chỉ ra biện pháp tu từ và tác dụng",e:"So sánh: làm hình ảnh sinh động, gần gũi."},
+{t:"Nêu cảm xúc của nhân vật trữ tình",e:"Vui, háo hức, yêu quê hương."},
+{t:"Nêu thông điệp và liên hệ bản thân",e:"Biết trân trọng cảnh vật quê; em nhớ quê nội mỗi mùa mưa."}];
+const TX2=`Sớm mai sương đọng trên cành,
+Giọt trong như thể mắt xanh em cười.
+Gió đưa hương lúa chín đồi,
+Lòng quê nhẹ bước theo lời mẹ ru.`;
+const Q3=[
+{q:"1. Bài thơ viết theo thể thơ nào?",o:["Lục bát","Thơ bảy chữ","Thơ tự do"],a:0,w:"Câu 6 chữ xen câu 8 chữ là lục bát.",s:"Đếm số tiếng ở từng dòng thơ."},
+{q:"2. Hình ảnh “giọt trong” được so sánh với gì?",o:["Mắt xanh em cười","Hương lúa","Lời mẹ ru"],a:0,w:"Giọt sương được so với đôi mắt cười của em.",s:"Tìm từ so sánh “như thể” trong câu thơ thứ hai."},
+{q:"3. Điền từ: Câu “Giọt trong như thể mắt xanh em cười” dùng biện pháp tu từ …",f:["so sánh"],w:"Có từ “như thể” nối hai sự vật nên là so sánh.",s:"Tìm từ nối hai vế trong câu."}];
+const Q4=[
+{q:"1. Bài thơ viết theo thể thơ nào?",o:["Thơ năm chữ","Lục bát","Thơ bảy chữ"],a:0,w:"Mỗi dòng có 5 tiếng nên là thơ năm chữ.",s:"Đếm số tiếng ở từng dòng thơ."},
+{q:"2. Bài thơ gợi thời điểm nào trong năm?",o:["Giữa mùa đông","Cuối hè, sang thu","Đầu xuân"],a:1,w:"Tiếng ve, nắng sân trường và “cuối hè”, “đầu thu” cho thấy mùa chuyển từ hè sang thu.",s:"Tìm các từ chỉ mùa trong bài."},
+{q:"3. Điền từ: Khi cuối hè, lòng nhân vật trữ tình chợt …",f:["nhớ"],w:"Cảm xúc chủ đạo là nỗi nhớ mùa tựu trường.",s:"Đọc lại câu thơ thứ ba."}];
+const ALLF=["Thơ bốn chữ","Thơ năm chữ","Thơ sáu chữ","Thơ bảy chữ","Thơ tám chữ","Thơ tự do","Thơ lục bát","Thơ song thất lục bát"];
+const WF={"Thơ bốn chữ":"Mỗi dòng thơ có 4 tiếng.","Thơ năm chữ":"Mỗi dòng thơ có 5 tiếng.","Thơ sáu chữ":"Mỗi dòng thơ có 6 tiếng.","Thơ bảy chữ":"Mỗi dòng thơ có 7 tiếng.","Thơ tám chữ":"Mỗi dòng thơ có 8 tiếng.","Thơ tự do":"Số tiếng mỗi dòng không đều, không theo khuôn vần cố định.","Thơ lục bát":"Câu 6 tiếng xen câu 8 tiếng, có vần chân và vần lưng.","Thơ song thất lục bát":"Hai câu bảy tiếng liền nhau, tiếp đến câu sáu tiếng và câu tám tiếng."};
+const GENP={q:"3. Chọn một hình ảnh em thấy đẹp nhất và nói vì sao.",g:"Trả lời ba bước: nêu hình ảnh, nói biện pháp tu từ (nếu có), nêu cảm xúc hoặc ý nghĩa em cảm nhận.",s:""};
+const rot=(o,i)=>{const p=i%3,r=o.slice(1);r.splice(p,0,o[0]);return[r,p]};
+const mkP=(p,i)=>{const[t,f,th,b,q,o,w]=p,k=ALLF.filter(x=>x!==f),[o1,a1]=rot([f,k[i%7],k[(i+3)%7]],i),[o2,a2]=rot(o,i+1);
+  return{t,m:"Chủ đề: "+th+". Văn bản minh họa tự soạn.",b:b.split("/").join("\n"),q:[
+  {q:"1. Bài thơ được viết theo thể thơ nào?",o:o1,a:a1,w:WF[f],s:"Đếm số tiếng ở từng dòng và xem cách gieo vần."},
+  {q:"2. "+q,o:o2,a:a2,w:w,s:"Đọc lại câu thơ được hỏi và nghĩ xem nó gợi điều gì."},GENP]}};
+const PR0=[
+["Mẹ ru","Thơ bốn chữ","Mẹ","Mẹ ru con ngủ/Gió thổi qua thềm/Lời ru êm đềm/Con vào giấc mộng","“Lời ru êm đềm” gợi tình cảm nào?",["Sự dịu dàng, chở che của mẹ","Nỗi sợ hãi","Sự giận dữ"],"Lời ru đưa con vào giấc ngủ, thể hiện tình mẹ chở che."],
+["Bà ngoại","Thơ bốn chữ","Bà","Bà ngồi bên hiên/Tay khâu áo mới/Mắt bà sáng lên/Khi cháu về tới","Câu “Mắt bà sáng lên” cho thấy điều gì?",["Bà vui mừng khi cháu về","Bà mệt mỏi","Bà giận cháu"],"Ánh mắt sáng lên diễn tả niềm vui của bà."],
+["Chú bộ đội","Thơ bốn chữ","Người lính","Chú đi giữ biên/Mưa rừng gió núi/Nhớ nhà không quên/Vẫn cười chào hỏi","Việc chú “vẫn cười chào hỏi” dù mưa rừng gió núi cho thấy phẩm chất nào?",["Lạc quan, yêu đời","Sợ hãi","Chán nản"],"Dù gian khổ, người lính vẫn vui vẻ, gần gũi."],
+["Bàn tay mẹ","Thơ năm chữ","Mẹ","Bàn tay mẹ gầy guộc/Gánh nắng gánh mưa qua/Con lớn lên từ đó/Trong tiếng mẹ ru à","Hình ảnh “gánh nắng gánh mưa” nói lên điều gì?",["Sự vất vả, tần tảo của mẹ","Mẹ thích đi chơi","Mẹ làm nghề bán nắng"],"Đây là hình ảnh ẩn dụ cho những khó nhọc mẹ vượt qua."],
+["Bà kể chuyện","Thơ năm chữ","Bà","Đêm hè bà quạt mát/Kể chuyện cổ tích xưa/Trăng treo đầu ngõ vắng/Cháu ngủ quên trong mơ","Không gian trong bài thơ gợi cảm giác gì?",["Yên bình, ấm áp","Ồn ào, náo nhiệt","Căng thẳng"],"Đêm hè, tiếng kể chuyện và ánh trăng tạo không khí êm đềm."],
+["Người lính đảo","Thơ năm chữ","Người lính","Giữa muôn trùng sóng biển/Anh đứng gác bình minh/Đảo xa mà thân thuộc/Giữ yên biển quê mình","Vì sao đảo xa mà “thân thuộc”?",["Vì người lính gắn bó, coi đảo như quê mình","Vì đảo rất gần đất liền","Vì anh chưa từng ra đảo"],"Tình yêu và trách nhiệm khiến đảo xa trở nên gần gũi."],
+["Người thợ xây","Thơ năm chữ","Người lao động","Sáng sớm lên giàn giáo/Anh xếp từng viên gạch/Ngôi nhà dần hiện ra/Từ bàn tay anh thợ","Câu “Từ bàn tay anh thợ” nhấn mạnh điều gì?",["Ngôi nhà được dựng nên từ lao động của con người","Anh thợ không biết xây","Ngôi nhà tự mọc lên"],"Câu thơ ca ngợi bàn tay lao động tạo ra thành quả."],
+["Nồi cơm của mẹ","Thơ sáu chữ","Mẹ","Khói bếp bay lên mái tranh/Mẹ nhóm lửa từ tinh mơ/Nồi cơm thơm hạt gạo mới/Con ăn lớn giữa đợi chờ","Mẹ “nhóm lửa từ tinh mơ” cho thấy điều gì?",["Mẹ dậy sớm, tảo tần chăm lo cho con","Mẹ lười biếng","Mẹ thích khói"],"Dậy từ tinh mơ là nét tần tảo của người mẹ."],
+["Chiếc nón của bà","Thơ sáu chữ","Bà","Nón bà che nắng cho em/Che cả một thời gian khó/Bà đi chợ sớm mưa dầm/Nón nghiêng như vầng trăng khuyết","Câu “Nón nghiêng như vầng trăng khuyết” dùng biện pháp tu từ nào?",["So sánh","Nhân hóa","Hoán dụ"],"Có từ “như” nối chiếc nón với vầng trăng khuyết nên là so sánh."],
+["Người lính trẻ","Thơ sáu chữ","Người lính","Xuân này anh ra mặt trận/Mẹ già tiễn đến đầu thôn/Anh đi mang theo nắm đất/Nhớ quê thương mẹ vô cùng","“Nắm đất” anh mang theo tượng trưng cho điều gì?",["Tình yêu quê hương","Món quà cho bạn","Một vật nặng"],"Nắm đất là hình ảnh của quê hương người lính luôn mang trong lòng."],
+["Luống cày","Thơ sáu chữ","Người lao động","Mặt trời lên sau lũy tre/Bác nông dân dắt trâu ra/Luống cày nở những vệt vàng/Hạt thóc mai này đầy sân","Hình ảnh “luống cày nở những vệt vàng” có nghĩa là gì?",["Thành quả đẹp của lao động","Đất bị hỏng","Mùa đông đến"],"Luống cày được tả như hoa nở, gợi niềm vui và hi vọng mùa gặt."],
+["Chiều quê nhớ mẹ","Thơ bảy chữ","Mẹ","Chiều về nhớ mẹ ngồi bên bếp/Tóc bạc phơ phơ giữa khói chiều/Con đi xa mãi chưa về được/Mẹ vẫn bên thềm đợi tiếng yêu","Hình ảnh “tóc bạc phơ phơ” cho thấy điều gì?",["Mẹ đã già, nhiều vất vả","Mẹ còn trẻ","Mẹ vừa nhuộm tóc"],"Tóc bạc gợi năm tháng lo toan của mẹ."],
+["Bà và hoa mướp","Thơ bảy chữ","Bà","Giàn mướp bà trồng đã trổ hoa/Vàng tươi rực rỡ cả hiên nhà/Bà ngồi nhặt nắng vào trong rổ/Cháu thấy mùa hè thơm thật xa","Câu “Bà ngồi nhặt nắng vào trong rổ” dùng biện pháp tu từ nào?",["Ẩn dụ (coi nắng như vật có thể nhặt)","So sánh","Liệt kê"],"Nắng được tả như vật cụ thể, tạo hình ảnh gần gũi."],
+["Đêm gác biên cương","Thơ bảy chữ","Người lính","Đêm nay trăng sáng rọi biên cương/Anh đứng canh trời giữa gió sương/Súng chắc trên vai lòng thanh thản/Quê nhà xa lắm vẫn yêu thương","Hai chữ “yêu thương” ở cuối bài thể hiện tình cảm nào?",["Tình yêu quê hương, gia đình của người lính","Sự giận dữ","Sự thờ ơ"],"Dù xa quê, người lính vẫn đầy tình yêu thương."],
+["Cô công nhân","Thơ bảy chữ","Người lao động","Máy chạy rì rầm suốt buổi mai/Cô công nhân dệt những sợi dài/Tay thoăn thoắt nối từng đường chỉ/Cho bao người ấm áo ngày mai","Câu cuối cho thấy ý nghĩa gì của lao động?",["Lao động mang lại ích lợi cho nhiều người","Lao động chỉ để kiếm tiền","Lao động rất nhàm chán"],"Công việc của cô công nhân giúp nhiều người có áo ấm."],
+["Mẹ hiền","Thơ tám chữ","Mẹ","Mẹ đã đi qua những mùa bão giông/Lưng còng xuống cho con thẳng lưng lên/Đời con sáng nhờ đôi bàn tay chai/Con xin nhớ ơn mẹ suốt cả đời","Câu “Lưng còng xuống cho con thẳng lưng lên” nói lên điều gì?",["Mẹ hi sinh để con trưởng thành","Mẹ bị đau lưng","Con ham chơi"],"Hình ảnh đối lập “còng” và “thẳng” diễn tả sự hi sinh của mẹ."],
+["Bà tôi","Thơ tám chữ","Bà","Bà tôi già tóc bạc như sợi mây/Ngồi vá áo cho cháu dưới hiên chiều/Bà cười móm mém như trăng đầu tháng/Ấm lòng cháu những ngày gió heo may","“Tóc bạc như sợi mây” là biện pháp tu từ nào?",["So sánh","Nhân hóa","Điệp ngữ"],"Có từ “như” so sánh mái tóc với sợi mây."],
+["Người lính trở về","Thơ tám chữ","Người lính","Anh trở về khi đất nước hoà bình/Áo bạc màu theo năm tháng hành quân/Mẹ đứng đợi trước hiên nhà lặng lẽ/Nước mắt rơi mà nụ cười ngập tràn","Vì sao “nước mắt rơi mà nụ cười ngập tràn”?",["Vì xúc động, vừa mừng vừa thương","Vì buồn chán","Vì giận dữ"],"Niềm vui đoàn tụ lẫn xúc động sau bao năm xa cách."],
+["Người đánh cá","Thơ tám chữ","Người lao động","Chiều ra khơi thuyền rẽ sóng bạc đầu/Lưới giăng đầy ánh nắng cuối chân trời/Anh ngư dân tay sạm màu muối biển/Mang về bờ cả niềm vui lấp lánh","Câu “Mang về bờ cả niềm vui lấp lánh” cho thấy điều gì?",["Niềm vui khi lao động có thành quả","Nỗi buồn mất mùa","Nỗi sợ sóng"],"Thành quả sau chuyến đi biển mang lại niềm vui."],
+["Bát cơm thêm","Thơ tự do","Mẹ","Mẹ không nói nhiều/Chỉ lặng lẽ thêm bát cơm cho con/Thêm một chiếc áo ấm/Thêm một ngọn đèn sáng đến khuya","Việc lặp lại từ “thêm” nhấn mạnh điều gì?",["Sự chăm lo thầm lặng, đủ đầy của mẹ","Sự thiếu thốn","Sự lười biếng"],"Điệp từ “thêm” cho thấy mẹ luôn lo cho con từng chút một."],
+["Bậc cửa","Thơ tự do","Bà","Bà ngồi bên bậc cửa/Đếm những cánh chim về/Cháu chạy ùa vào lòng/Bà bảo: Trời sắp tối rồi/Mà bà vẫn đợi","Câu “Mà bà vẫn đợi” gợi cảm xúc gì?",["Sự chờ mong, yêu thương lặng lẽ","Sự giận dữ","Sự thờ ơ"],"Bà đợi cháu và đợi cả những người chưa về."],
+["Ba lô của anh","Thơ tự do","Người lính","Trong ba lô của anh/Có một bức thư chưa gửi/Một nhành hoa rừng ép khô/Và cả mùa xuân ở quê nhà","“Một bức thư chưa gửi” gợi điều gì?",["Nỗi nhớ nhà của người lính","Anh lười viết thư","Anh không biết chữ"],"Bức thư chưa gửi chứa nỗi nhớ chưa nói hết."],
+["Người quét rác","Thơ tự do","Người lao động","Khi thành phố còn ngủ/Chị quét những con đường/Chổi tre kêu xào xạc/Gọi bình minh thức dậy","Hình ảnh “gọi bình minh thức dậy” là biện pháp tu từ nào?",["Nhân hóa","So sánh","Liệt kê"],"Bình minh được tả như một người biết thức dậy."],
+["Đêm vá áo","Thơ lục bát","Mẹ","Mẹ ngồi vá áo bên đèn/Bóng nghiêng trên vách lặng yên đêm dài/Con nằm nghe tiếng thở dài/Thương lưng mẹ mỏi thương vai mẹ gầy","Cảm xúc của người con trong bài là gì?",["Thương mẹ vất vả","Giận mẹ","Sợ mẹ"],"Hai chữ “thương” lặp lại cho thấy lòng thương mẹ."],
+["Trưa hè của bà","Thơ lục bát","Bà","Bà ru cháu ngủ trưa hè/Võng đưa kẽo kẹt tiếng ve rền vang/Gió lùa qua mái tranh vàng/Giấc mơ cháu thoảng mùi hương trầu bà","Âm thanh nào gợi không khí trưa hè?",["Tiếng ve rền vang, tiếng võng kẽo kẹt","Tiếng còi xe","Tiếng pháo"],"Hai âm thanh quen thuộc của trưa hè ở làng quê."],
+["Lính đảo xa","Thơ lục bát","Người lính","Anh đi giữ đảo xa khơi/Quê nhà trong dạ bóng người trong tim/Thư nhà vừa đến lặng im/Trăng khuya soi xuống biển chìm mênh mông","Câu “Quê nhà trong dạ, bóng người trong tim” thể hiện điều gì?",["Người lính luôn nhớ quê hương và người thân","Anh quên quê nhà","Anh sợ ở đảo"],"Quê nhà và người thân luôn ở trong lòng người lính."],
+["Ngày nắng","Thơ lục bát","Người lao động","Trưa hè nắng đổ trên đầu/Mồ hôi bác thấm luống sâu ruộng cày/Bát cơm thơm hạt đắng cay/Ai ơi nhớ lấy những ngày nắng mưa","Câu cuối nhắn nhủ điều gì?",["Hãy nhớ ơn người lao động vất vả nắng mưa","Nên lười biếng","Nên tránh đi nắng"],"Mỗi bát cơm là công sức của người nông dân."],
+["Bát cơm nguội","Thơ song thất lục bát","Mẹ","Mẹ ngồi đó hiên nhà lặng lẽ/Mắt hoa mờ lệ nhẹ nhàng rơi/Thương con chẳng nói thành lời/Bát cơm nguội mẹ vẫn đợi con xa","Hình ảnh “bát cơm nguội” cho thấy điều gì?",["Mẹ đợi con lâu, thương con thầm lặng","Mẹ nấu dở","Cơm không đủ ăn"],"Bát cơm nguội đi vì mẹ chờ con mãi."],
+["Tóc bà","Thơ song thất lục bát","Bà","Bà ngồi kể chuyện cho cháu ngủ/Ngọn đèn leo lét cũ bên hiên/Tóc bà trắng tựa nàng tiên/Cháu nghe cổ tích nhớ miền xa xăm","Câu “Tóc bà trắng tựa nàng tiên” gợi điều gì?",["Vẻ đẹp hiền hậu của bà trong mắt cháu","Bà đang bị bệnh","Bà thích đội mũ"],"Cháu thấy bà hiền như nàng tiên trong cổ tích."],
+["Gác đêm","Thơ song thất lục bát","Người lính","Anh đứng gác giữa trời lộng gió/Tay súng vững lòng có quê yên/Biên cương lặng lẽ triền miên/Mơ về mái ấm bình yên quê xưa","Câu “Mơ về mái ấm bình yên quê xưa” cho thấy mong muốn gì?",["Mong sớm được về quê, sum họp gia đình","Muốn ở lại mãi","Muốn đổi nghề"],"Người lính vừa giữ biên cương vừa mong ngày đoàn tụ."]];
+const POEMS=PR0.map(mkP);
+const T3=[
+{t:"Sớm quê",m:"Văn bản minh họa tự soạn (lục bát). Mức: Dễ. Hợp lớp 6–7.",b:TX2,q:Q3},
+{t:"Cuối hè",m:"Văn bản minh họa tự soạn (thơ năm chữ). Mức: Dễ–Trung bình.",b:`Ve ran trên cành phượng
+Nắng đổ vàng sân trường
+Cuối hè lòng chợt nhớ
+Mùi mực mới đầu thu`,q:Q4},...POEMS];
+const C3=({next})=>h`<${Page} next=${next} goal="Em biết dùng bảng kiểm đặc trưng của thơ để phân tích thể thơ, hình ảnh và biện pháp tu từ.">
+<${Check} items=${PI} title="Bảng kiểm đọc hiểu Thơ"/>
+<${TextLab} list=${T3}/></${Page}>`;
+const YES=["Tự đọc và tự trả lời trước, rồi mới hỏi AI.","Nhờ AI ra câu hỏi để kiểm tra mức độ hiểu của em.","Nhờ AI giải thích từ khó bằng ví dụ dễ hiểu.","Gửi bài làm của em và nhờ AI chỉ ra chỗ còn thiếu.","Đối chiếu câu trả lời của AI với văn bản gốc.","Ghi lại phần em tự nghĩ và tự sửa."];
+const NO=["Nhờ AI viết hộ bài phân tích rồi chép lại.","Hỏi “đáp án là gì?” rồi chép ngay.","Tin hoàn toàn mọi điều AI nói mà không kiểm chứng.","Nhập họ tên, lớp, trường, số điện thoại, địa chỉ.","Hỏi AI trước khi tự đọc văn bản.","Nộp nguyên văn câu trả lời của AI như bài của mình."];
+const PAIRS=[
+["Viết cho mình bài phân tích bài thơ này.","Hãy hỏi mình 3 câu để mình tự phân tích bài thơ này."],
+["Đáp án câu 2 là gì?","Mình chọn B vì […]. Lập luận của mình còn thiếu gì?"],
+["Tóm tắt truyện này.","Mình tóm tắt thế này: […]. Hãy chỉ ra ý mình bỏ sót."]];
+const FORM=[["Vai trò","Bạn là gia sư Ngữ văn thân thiện."],["Việc cần làm","Ra cho mình 3 câu hỏi về ngôi kể và nhân vật."],["Điều kiện","Chưa nói đáp án, không viết hộ bài."],["Cách trả lời","Ngắn gọn, dễ hiểu, nếu không chắc thì nói rõ."]];
+const PR=[
+["Hiểu từ và câu khó","Giải thích từ khó","Hãy giải thích nghĩa của từ […] trong câu […] bằng ví dụ dễ hiểu, rồi cho mình một câu hỏi nhỏ để thử dùng từ đó."],
+["Hiểu từ và câu khó","Làm rõ một câu thơ, câu văn","Mình chưa hiểu câu […]. Đừng giải thích ngay, hãy hỏi mình 2 câu gợi ý để mình tự hiểu."],
+["Kiểm tra hiểu bài","Kiểm tra hiểu chủ đề","Hãy hỏi mình 3 câu để kiểm tra mình đã hiểu chủ đề của văn bản này chưa. Mình sẽ tự trả lời trước, rồi bạn nhận xét. Văn bản: [dán văn bản]"],
+["Kiểm tra hiểu bài","Kiểm tra truyện","Mình vừa đọc truyện […]. Hãy ra 3 câu hỏi về ngôi kể, nhân vật và chi tiết đặc sắc. Mình trả lời trước rồi bạn mới nhận xét, chưa nói đáp án."],
+["Kiểm tra hiểu bài","Kiểm tra thơ","Mình vừa đọc bài thơ […]. Hãy ra 3 câu hỏi về thể thơ, hình ảnh và biện pháp tu từ, kèm gợi ý nhưng chưa nói đáp án."],
+["Soi lại bài làm","Soi lại câu trả lời","Mình xác định chủ đề là […], dẫn chứng là […]. Hãy chỉ ra chỗ mình còn thiếu hoặc chưa chính xác, KHÔNG viết lại bài thay mình."],
+["Soi lại bài làm","Góp ý đoạn văn","Đây là đoạn văn cảm nhận của mình: […]. Hãy chỉ ra 2 ưu điểm và 2 điểm cần sửa. Không viết lại cả đoạn, chỉ gợi ý để mình tự sửa."],
+["Mở rộng và tự học","Gợi ý văn bản để đọc","Mình học lớp […], thích đọc […] (truyện hoặc thơ) về chủ đề […]. Hãy gợi ý 3 tên tác phẩm phù hợp và nói ngắn gọn vì sao. Mình sẽ tìm bản gốc ở nguồn đáng tin cậy."],
+["Mở rộng và tự học","Lập kế hoạch tự đọc","Mình muốn tự đọc 1 văn bản mỗi tuần. Hãy giúp mình lập lịch 4 tuần, mỗi lần đọc làm gì theo quy trình 4 bước (trước khi đọc, đọc lần 1, đọc sâu, sau khi đọc)."]];
+const GR=["Hiểu từ và câu khó","Kiểm tra hiểu bài","Soi lại bài làm","Mở rộng và tự học"];
+const AIS=["Tự đọc & tự trả lời nháp","Hỏi AI để kiểm tra, gợi ý","Đối chiếu văn bản gốc","Ghi điều em học được"];
+const AID=["Em đọc văn bản và viết câu trả lời nháp vào vở.","Nhờ AI hỏi lại, góp ý, giải thích từ khó, không xin đáp án.","Câu nào AI nói, em tìm dẫn chứng trong văn bản để kiểm tra.","Ghi phần em đã sửa và điều em hiểu thêm."];
+const QAI=[
+{q:"1. Em muốn hiểu từ “tần tảo” trong bài thơ. Em nên làm gì?",o:["Nhờ AI giải thích nghĩa và cho ví dụ, rồi tự đặt câu","Nhờ AI viết cả bài cảm nhận","Chép nguyên câu trả lời của AI"],a:0,w:"AI hỗ trợ hiểu từ, còn việc đặt câu và viết bài là của em.",s:"Phần nào em tự làm, phần nào AI hỗ trợ?"},
+{q:"2. AI nói “tôi” trong truyện là ngôi thứ ba, nhưng văn bản kể xưng “tôi”. Em nên làm gì?",o:["Tin AI vì máy không sai","Đối chiếu văn bản gốc và nhận ra AI trả lời sai","Bỏ không học nữa"],a:1,w:"Xưng “tôi” là ngôi thứ nhất; AI có thể sai nên phải đối chiếu.",s:"Tìm đại từ xưng hô của người kể trong văn bản."},
+{q:"3. Cô giao viết đoạn văn cảm nhận. Cách dùng AI nào là đúng?",o:["Tự viết nháp, rồi nhờ AI chỉ ra chỗ còn thiếu","Dán đề, nhờ AI viết hộ rồi nộp","Hỏi AI đáp án rồi chép lại"],a:0,w:"Bài là sản phẩm của em; AI chỉ góp ý để em tự sửa.",s:"Bài nộp có phải là suy nghĩ của chính em không?"},
+{q:"4. Trước khi hỏi AI, em có nên nhập họ tên, lớp, trường của mình không?",o:["Không, giữ thông tin cá nhân an toàn","Có, để AI nhớ em","Có, nếu AI hỏi"],a:0,w:"Không nhập thông tin cá nhân vào công cụ AI.",s:"Câu hỏi của em có cần tên thật không?"},
+{q:"5. Điền từ: Quy tắc vàng là tự đọc trước, … sau.",f:["hỏi ai"],w:"Tự đọc và tự trả lời trước, rồi mới hỏi AI để kiểm tra.",s:"Nhắc lại thứ tự 4 bước ở đầu chương."}];
+const QBUG=[{q:"Câu nào của AI chưa đúng?",o:["“Bài thơ viết theo thể thơ lục bát.”","“Hình ảnh tiếng ve và nắng gợi mùa hè.”","“Cảm xúc chủ đạo là nỗi nhớ mùa tựu trường.”"],a:0,w:"Mỗi dòng thơ có 5 tiếng nên là thơ năm chữ, không phải lục bát. AI có thể sai nên em phải đối chiếu.",s:"Đếm số tiếng ở từng dòng thơ."}];
+const AICHK=[
+{t:"Em đã tự đọc và tự trả lời nháp trước khi hỏi AI",e:"Em ghi 3 câu trả lời vào vở rồi mới hỏi."},
+{t:"Em chỉ nhờ AI hỗ trợ (từ khó, kiểm tra), không nhờ viết hộ",e:"Em xin 3 câu hỏi kiểm tra, không xin bài mẫu."},
+{t:"Em đã đối chiếu câu trả lời của AI với văn bản gốc",e:"AI nói ngôi thứ ba, em kiểm tra thấy xưng “tôi” nên sửa lại."},
+{t:"Em không nhập họ tên, lớp, trường, số điện thoại",e:"Em chỉ dán đoạn văn bản, không ghi tên mình."},
+{t:"Em ghi lại phần em đã tự sửa và tự nghĩ",e:"Em ghi: “Em sửa lại chủ đề cho gọn hơn.”"},
+{t:"Khi AI và văn bản không khớp, em hỏi lại thầy cô",e:"Em chụp câu trả lời của AI và hỏi cô vào giờ sau."}];
+const NK="Nhật kí dùng AI của em\n- Em hỏi AI: […]\n- AI trả lời (ý chính): […]\n- Em đối chiếu với văn bản: đúng / chưa đúng ở […]\n- Em tự sửa hoặc tự nghĩ thêm: […]\n- Em học được: […]";
+function Copy({text}){const[c,setC]=useState(false);
+  const go=async()=>{try{await navigator.clipboard.writeText(text)}catch(e){const a=document.createElement("textarea");a.value=text;document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(_){}a.remove()}setC(true);setTimeout(()=>setC(false),1800)};
+  return h`<button className="btn w-full mt-2" onClick=${go}>${c?"✅ Đã sao chép!":"📋 Sao chép Prompt"}</button>`}
+const C4=({next})=>h`<${Page} next=${next} goal="Em biết dùng AI như một người bạn gợi ý, kiểm tra và góp ý, không dùng AI để làm hộ bài; biết đặt câu lệnh tốt và tự kiểm chứng câu trả lời.">
+<div className="h2">Quy tắc vàng: tự đọc trước, hỏi AI sau</div>
+${AIS.map((t,i)=>h`<div key=${i}><div className="card step"><div className="num">${i+1}</div><div><b>${t}</b><div className="text-[15px]">${AID[i]}</div></div></div>${i<3&&h`<div className="arrow">⬇</div>`}</div>`)}
+<div className="h2">Nên và Không nên</div>
+<div className="col" style=${{background:"var(--okbg)"}}><b style=${{color:"var(--okc)"}}>✅ NÊN</b><ul className="list-disc pl-5 mt-1">${YES.map((x,i)=>h`<li key=${i}>${x}</li>`)}</ul></div>
+<div className="col" style=${{background:"var(--nobg)"}}><b style=${{color:"var(--noc)"}}>⛔ KHÔNG NÊN</b><ul className="list-disc pl-5 mt-1">${NO.map((x,i)=>h`<li key=${i}>${x}</li>`)}</ul></div>
+<div className="h2">Hỏi thế nào cho tốt?</div>
+${PAIRS.map((p,i)=>h`<div key=${i} className="card mb-3"><div className="fb no" style=${{marginTop:0}}>❌ Chưa tốt: ${p[0]}</div><div className="fb ok">✅ Tốt hơn: ${p[1]}</div></div>`)}
+<div className="card mb-3"><b>Công thức câu lệnh gồm 4 phần</b>${FORM.map((x,i)=>h`<div key=${i} className="exm" style=${{marginTop:6}}><b>${i+1}. ${x[0]}:</b> ${x[1]}</div>`)}</div>
+<div className="h2">Thư viện câu lệnh (Prompt) mẫu</div>
+<div className="text-sm mb-2">Thay phần trong […] bằng nội dung của em rồi bấm sao chép.</div>
+${GR.map(g=>h`<div key=${g}><div className="font-semibold mb-1" style=${{color:"var(--brown)"}}>📌 ${g}</div>${PR.filter(p=>p[0]===g).map((p,i)=>h`<div key=${i} className="card mb-3"><b>${p[1]}</b><p className="text-[15px] mt-1" style=${{background:"var(--bg)",borderRadius:10,padding:10}}>${p[2]}</p><${Copy} text=${p[2]}/></div>`)}</div>`)}
+<div className="h2">An toàn khi dùng AI</div>
+<div className="card mb-3"><ul className="list-disc pl-5 space-y-1"><li>Không nhập họ tên, lớp, trường, số điện thoại, địa chỉ hay ảnh cá nhân.</li><li>AI có thể trả lời sai hoặc bịa: luôn đối chiếu với văn bản gốc và sách vở.</li><li>Một số ứng dụng AI có quy định độ tuổi: em hỏi thầy cô hoặc bố mẹ trước khi dùng.</li><li>Gặp nội dung khó chịu hoặc khó hiểu, em dừng lại và báo thầy cô.</li></ul></div>
+<div className="h2">Thử thách: bắt lỗi AI</div>
+<div className="card mb-3"><b>Bài thơ “Cuối hè”</b><div className="txt">Ve ran trên cành phượng
+Nắng đổ vàng sân trường
+Cuối hè lòng chợt nhớ
+Mùi mực mới đầu thu</div><b>AI trả lời:</b><div className="exm" style=${{marginTop:6}}>“Bài thơ viết theo thể thơ lục bát. Hình ảnh tiếng ve và nắng gợi mùa hè. Cảm xúc chủ đạo là nỗi nhớ mùa tựu trường.”</div></div>
+${QBUG.map((q,i)=>h`<${Q} key=${i} q=${q}/>`)}
+<div className="h2">Em xử lý thế nào? (5 tình huống)</div>
+${QAI.map((q,i)=>h`<${Q} key=${i} q=${q}/>`)}
+<${Check} items=${AICHK} title="Em đã dùng AI đúng cách chưa?" hint="💡 Tự soi lại: em có thật sự làm điều đó, hay chỉ tick cho nhanh?" done="🎉 Em dùng AI rất có trách nhiệm! Hãy giữ thói quen này ở mọi môn học."/>
+<div className="h2">Mẫu nhật kí dùng AI</div>
+<div className="card mb-3"><p className="text-[15px]" style=${{whiteSpace:"pre-line",background:"var(--bg)",borderRadius:10,padding:10}}>${NK}</p><${Copy} text=${NK}/></div></${Page}>`;
+const LIB=[
+{lv:"Dễ",t:"Hạt giống nhỏ (truyện)",b:`Bé Na gieo một hạt đậu vào chậu đất cũ rồi ngày nào cũng tưới. Sau một tuần, đất vẫn phẳng lặng. Na buồn, định bỏ cuộc. Ông nội bảo: “Hạt nào cũng cần thời gian mọc rễ trong im lặng.” Hôm sau, một mầm xanh nhỏ xíu ló lên. Na reo lên, hiểu rằng có những điều đang lớn lên mà mắt mình chưa thấy.`,s:"Lời ông nội chỉ nói về hạt đậu hay còn nói điều gì khác?"},
+{lv:"Trung bình",t:"Chiều bên sông (thơ)",b:`Chiều buông trên mặt sông dài,
+Con đò nghiêng bóng, tiếng ai gọi đò.
+Cánh cò mỏi, lặng bay xa,
+Hoàng hôn khép nốt câu ca cuối ngày.`,s:"Những hình ảnh nào gợi cảm giác bình yên hoặc man mác?"},
+{lv:"Khó",t:"Người sửa đồng hồ (truyện)",b:`Ông thợ già ngồi sửa đồng hồ ở góc chợ suốt ba mươi năm. Có người hỏi sao ông không sửa nhanh hơn, ông chỉ cười: “Cái đồng hồ nào chạy sai cũng chỉ vì ai đó quên cho nó thời gian.” Chiều ấy, anh thanh niên vội vã bước qua, nhìn tay mình rồi chợt chậm lại.`,s:"Câu nói của ông thợ chỉ nói về đồng hồ thật không? Vì sao anh thanh niên chậm lại?"}];
+const GG=["Còn nói về việc học và sự trưởng thành: điều tốt đẹp cần thời gian và sự kiên nhẫn dù chưa thấy kết quả ngay.","Con đò nghiêng bóng, cánh cò lặng bay xa, hoàng hôn khép câu ca cuối ngày: cảnh yên ả, thoáng chút man mác.","Không: ông nói bóng gió về con người, ai cũng cần thời gian, đừng vội vã. Anh thanh niên nhìn tay mình và nhận ra mình đang sống quá gấp."];
+function Diary(){
+  const[l,setL]=useState(()=>{try{return JSON.parse(localStorage.getItem("nk")||"[]")}catch(e){return[]}});
+  const[a,setA]=useState(""),[b,setB]=useState(""),[m,setM]=useState("");
+  const save=()=>{if(!a.trim()||!b.trim()){setM("⚠️ Em hãy nhập cả tên tác phẩm và cảm nhận nhé.");return}
+    const n=[{a:a.trim(),b:b.trim(),d:new Date().toLocaleDateString("vi-VN")},...l];setL(n);try{localStorage.setItem("nk",JSON.stringify(n))}catch(e){}
+    setA("");setB("");setM("✅ Đã lưu! Tự soi lại: cảm nhận của em đã nêu một chi tiết cụ thể trong văn bản chưa?")};
+  return h`<div className="card"><input className="inp mb-2" placeholder="Tên tác phẩm" value=${a} onChange=${e=>setA(e.target.value)}/>
+  <textarea className="inp mb-2" rows="4" placeholder="Cảm nhận của em…" value=${b} onChange=${e=>setB(e.target.value)}></textarea>
+  <button className="btn w-full" onClick=${save}>💾 Lưu vào nhật kí</button>${m&&h`<div className=${"fb "+(m[0]==="✅"?"ok":"no")}>${m}</div>`}
+  <div className="mt-3 space-y-3">${l.map((x,i)=>h`<div key=${i} className="card" style=${{background:"var(--hint)"}}><b>📖 ${x.a}</b><div className="text-xs" style=${{color:"var(--brown)"}}>${x.d}</div><p className="mt-1">${x.b}</p></div>`)}</div></div>`}
+const LV=["Dễ","Trung bình","Khó"],ICON={"Dễ":"🟢","Trung bình":"🟡","Khó":"🔴"};
+const NEWLIB=[
+["Truyện","Dễ","Chiếc bút chì cụt","Minh có một cây bút chì cụt chỉ còn bằng ngón tay út. Các bạn cười, bảo Minh vứt đi, nhưng Minh vẫn giữ. Đó là cây bút bố đưa cho trước ngày ra đảo làm việc. Mỗi lần cầm nó, Minh thấy như bố đang ngồi bên cạnh. Hôm nay, Minh dùng nó viết bài văn “Người em yêu quý” và được điểm mười.","Vì sao Minh không chịu vứt cây bút chì cụt?","Vì đó là món đồ gắn với bố của Minh: một vật nhỏ có thể chứa tình cảm rất lớn."],
+["Truyện","Dễ","Chú mèo ở cổng trường","Sáng nào cũng có một chú mèo mướp ngồi ở cổng trường. Tôi chia cho nó nửa cái bánh mì. Bạn Lan hỏi: “Cậu nhịn đói à?” Tôi cười: “Nó đói hơn mình.” Hôm sau, cả lớp cùng mang thức ăn cho mèo. Tôi mới hiểu một việc tốt nhỏ có thể lan đi rất xa.","Việc làm của “tôi” đã ảnh hưởng đến cả lớp như thế nào?","Hành động tốt bụng của một người khiến cả lớp làm theo: lòng tốt có sức lan tỏa."],
+["Truyện","Dễ","Ngày đầu đi học của Bống","Bống sợ lắm. Lớp mới, cô giáo mới, chẳng quen ai. Bống nép sau lưng mẹ. Bỗng một bạn nhỏ chìa ra chiếc kẹo: “Mình là Su. Bạn ngồi cạnh mình nhé!” Bống bật cười. Nỗi sợ tan đi như sương gặp nắng.","Điều gì làm nỗi sợ của Bống tan đi?","Sự chủ động làm quen và chia sẻ của bạn Su: một lời mời thân thiện đã xóa nỗi lo."],
+["Truyện","Dễ","Chung một chiếc ô","Trời đổ mưa lúc tan học. Hà đứng trú dưới mái hiên, nhìn dòng nước chảy. Tôi mở chiếc ô vàng, rủ Hà đi chung. Hai đứa nép sát vào nhau, vai ai cũng ướt một nửa. Tới ngõ nhà Hà, bạn nói nhỏ: “Cảm ơn cậu.” Chiều hôm ấy mưa lạnh mà lòng tôi ấm.","Chi tiết “vai ai cũng ướt một nửa” cho thấy điều gì?","Hai bạn chia sẻ chiếc ô công bằng, cùng chịu một phần mưa: tình bạn là sự sẻ chia."],
+["Truyện","Trung bình","Cây ổi của ông","Ông trồng cây ổi từ ngày tôi biết bò. Ông bảo: “Cây lớn lên cùng cháu.” Năm tôi mười hai tuổi, cây trĩu quả, còn tay ông đã run, không leo lên hái được nữa. Tôi trèo lên, hái quả to nhất, mang xuống đặt vào tay ông. Ông cắn một miếng, mắt cười híp lại: “Ngọt hơn mọi năm.” Tôi biết, ông đang khen không chỉ quả ổi.","Câu “Ngọt hơn mọi năm” còn mang ý nghĩa nào khác ngoài vị của quả ổi?","Ông vui và tự hào vì cháu đã lớn, biết thay ông làm việc: vị ngọt là niềm vui và tình thương."],
+["Truyện","Trung bình","Điểm năm","Nam nhìn bài của bạn bên cạnh, tay run run. Chỉ cần liếc một lần là đủ điểm bảy. Nhưng cô giáo từng nói: “Điểm số có thể làm lại, lòng tin thì khó.” Nam úp mặt xuống bàn, nộp bài còn trống một câu. Tuần sau, cô trả bài, mỉm cười: “Điểm năm, nhưng là điểm thật.” Nam thấy nhẹ nhõm lạ.","Vì sao Nam thấy nhẹ nhõm dù điểm thấp?","Vì em đã trung thực, không phản bội lòng tin của cô: sự thanh thản quan trọng hơn điểm cao."],
+["Truyện","Trung bình","Quán chè bà Tư","Quán chè bà Tư nhỏ xíu đầu ngõ. Có hôm trời tối mịt, tôi thấy bà múc cho một đứa bé nghèo bát chè đầy ắp mà không lấy tiền. Thấy tôi nhìn, bà chỉ nháy mắt: “Đừng nói ai nhé.” Từ đó, mỗi lần ăn chè, tôi thấy ngọt hơn, không phải vì đường.","Vì sao chè “ngọt hơn, không phải vì đường”?","Vì “tôi” cảm nhận được lòng tốt thầm lặng của bà Tư: vị ngọt đến từ tình người."],
+["Truyện","Khó","Bức thư không địa chỉ","Ông Sáu viết thư mỗi tháng nhưng chưa bao giờ ghi địa chỉ người nhận. Bác đưa thư hỏi, ông chỉ cười: “Cứ gửi đi, thư sẽ tìm được người cần nó.” Bác không nỡ vứt, bèn tự đem từng lá đến những nhà neo người trong phố. Rồi một sáng, trước cửa ông xuất hiện xấp thư hồi âm, nét chữ nghiêng nghiêng đủ kiểu. Ông Sáu đọc, mắt đỏ hoe. Bác đưa thư đứng ngoài ngõ, vờ như đang xem trời.","Vì sao tác giả để bác đưa thư “vờ như đang xem trời”?","Bác muốn giấu việc mình đã làm, giữ lòng tốt thầm lặng: chi tiết cho thấy sự tế nhị và nhân hậu."],
+["Truyện","Khó","Người giữ đèn","Anh gác đèn biển sống một mình trên hòn đảo nhỏ. Hôm nào cũng vậy, anh thắp ngọn đèn lúc chạng vạng và tự hỏi: “Có ai cần ánh sáng này không?” Mười năm, chưa một con tàu nào ghé qua. Đêm bão ấy, một con thuyền nhỏ chao đảo, nhìn ánh đèn mà vào được bờ. Sáng ra, người ngư dân chỉ nói: “Nhờ có anh.” Anh gác đèn không đáp, chỉ nhìn ngọn đèn một lúc lâu.","Hình ảnh ngọn đèn có thể tượng trưng cho điều gì ngoài ánh sáng thật?","Tượng trưng cho trách nhiệm thầm lặng, sự kiên trì làm việc có ích dù chưa thấy kết quả."],
+["Truyện","Khó","Hai chiếc ghế đá","Công viên có hai chiếc ghế đá đối diện nhau. Cụ bà ngồi ghế bên trái mỗi chiều, cụ ông ngồi ghế bên phải. Họ chưa bao giờ nói với nhau, chỉ gật đầu chào. Có hôm ghế bên phải trống. Cụ bà ngồi lâu hơn thường lệ, mắt hướng về chiếc ghế vắng. Hôm sau, cụ bà mang đến hai cốc trà, đặt một cốc lên chiếc ghế trống.","Cốc trà đặt trên ghế trống cho thấy tình cảm gì của cụ bà?","Sự nhớ mong, quan tâm lặng lẽ dành cho người bạn quen thuộc: tình cảm không cần nói thành lời."],
+["Thơ","Dễ","Buổi sáng","Mặt trời thức dậy/Trên mái nhà em/Chim hót líu lo/Gọi ngày mới đến","Em thấy hình ảnh nào gợi niềm vui buổi sáng?","Mặt trời thức dậy (nhân hóa) và chim hót líu lo gợi buổi sáng tươi vui."],
+["Thơ","Dễ","Cái cặp của em","Cặp em nhỏ xinh xinh/Đựng đầy trang giấy trắng/Đựng tiếng cười bạn bè/Đựng cả mơ ước sáng","Từ “đựng” lặp lại nhấn mạnh điều gì?","Điệp từ cho thấy chiếc cặp chứa nhiều thứ: kiến thức, tình bạn và ước mơ."],
+["Thơ","Dễ","Mưa","Mưa gõ cửa sổ/Như ai đang gọi em/Em mở ra: không có ai/Chỉ có mùi đất thơm","Cách tả mưa “gõ cửa sổ” là biện pháp tu từ nào?","Nhân hóa: mưa được tả như người gõ cửa, làm hình ảnh sinh động."],
+["Thơ","Dễ","Con đường đến trường","Đường làng rợp bóng tre xanh/Em đi học sớm theo anh một đường/Cỏ non đọng giọt sương vương/Lời chim chào đón con đường em qua","Cảnh đường đến trường được tả như thế nào?","Rợp bóng tre, cỏ non đọng sương, có tiếng chim chào: cảnh yên bình, tươi mới."],
+["Thơ","Trung bình","Mẹ đi chợ về","Mẹ về từ chợ nắng chưa tan/Gánh nặng trên vai mệt cả đàng/Mà nụ cười hiền còn ở đó/Cho con quên hết nỗi lo toan","Nụ cười của mẹ có tác dụng gì với con?","Giúp con quên lo toan: mẹ che chở con bằng sự lạc quan và hi sinh."],
+["Thơ","Trung bình","Thư gửi người lính","Gửi anh nơi đầu sóng/Cả lớp em viết thư/Mỗi dòng như một chiếc lá/Rơi về phía biển xa/Mong gió mang đến anh/Chút hương quê dịu dàng","Hình ảnh “mỗi dòng như một chiếc lá” gợi điều gì?","So sánh: lá thư nhỏ bé nhưng mang nhiều tình cảm bay đến người lính, thể hiện lòng biết ơn."],
+["Thơ","Trung bình","Chợ quê sớm","Chợ họp từ khi trời chưa sáng rõ/Tiếng rao bay theo gánh cá, mớ rau/Bà bán hàng nhoẻn cười giữa sương sớm/Và cả phiên chợ thức dậy rất mau","Những âm thanh, hình ảnh nào cho thấy chợ quê buổi sớm?","Tiếng rao, gánh cá, mớ rau, nụ cười người bán hàng trong sương: chợ nhộn nhịp và ấm áp."],
+["Thơ","Khó","Hạt cát","Hạt cát nằm im giữa bãi dài/Sóng đến, sóng đi/Chẳng ai hỏi tên nó/Nhưng nếu thiếu nó/Bờ biển không thể là bờ biển","Điều gì được nhắn gửi qua hình ảnh hạt cát?","Mỗi người nhỏ bé đều có vai trò: thiếu một người thì cái chung cũng thiếu đi."],
+["Thơ","Khó","Đò ngang","Đò ngang chiều khách thưa vắng vẻ/Ông lái đò lặng lẽ chèo qua/Sông dài nước chảy mãi xa/Mỗi bến một nỗi nhớ nhà xa gần","Hình ảnh người lái đò và con sông gợi suy nghĩ gì về cuộc đời?","Người lái đò lặng lẽ đưa người qua sông như người âm thầm giúp đỡ; dòng sông là dòng đời, mỗi bến là một nỗi nhớ."],
+["Thơ","Khó","Lời của bức tường","Tôi là bức tường/Đứng giữa sân trường/Nghe bao tiếng bước/Tiếng cười, tiếng khóc/Tôi không nói được/Nhưng tôi nhớ hết/Từng đứa trẻ đã đi qua","Vì sao tác giả để “bức tường” tự kể?","Nhân hóa giúp có góc nhìn khác: bức tường chứng kiến tuổi học trò, thể hiện sự gắn bó và hoài niệm về trường."]
+].map(([k,lv,t,b,s,g])=>({k,lv,t,b:b.split("/").join("\n"),s,g}));
+const LIB2=[...LIB.map((x,i)=>({...x,k:i===1?"Thơ":"Truyện",g:GG[i]})),...NEWLIB];
+const Chip=({on,f,children})=>h`<button className=${"tab"+(on?" on":"")} onClick=${f}>${children}</button>`;
+const C5=({next})=>{
+  const[o,setO]=useState(null),[g,setG]=useState(null),[k,setK]=useState("Tất cả"),[lv,setLv]=useState("Tất cả"),[onlyFav,setOnlyFav]=useState(false);
+  const[fv,setFv]=useState(()=>{try{return JSON.parse(localStorage.getItem("yt")||"[]")}catch(e){return[]}});
+  const toggle=t=>{const n=fv.includes(t)?fv.filter(x=>x!==t):[...fv,t];setFv(n);try{localStorage.setItem("yt",JSON.stringify(n))}catch(e){}};
+  const list=LIB2.filter(x=>(k==="Tất cả"||x.k===k)&&(lv==="Tất cả"||x.lv===lv)&&(!onlyFav||fv.includes(x.t)));
+  const pick=()=>{if(list.length){setO(list[Math.floor(Math.random()*list.length)].t);setG(null)}};
+  return h`<${Page} next=${next} last=${true} goal="Em chọn được văn bản phù hợp mức độ và sở thích của mình, đọc theo 4 bước và ghi lại cảm nhận vào nhật kí đọc.">
+<div className="h2">Thư viện: tự chọn bài em thích</div>
+<div className="card mb-3"><div className="text-sm mb-1">Thể loại</div><div className="flex gap-2 flex-wrap mb-2">${["Tất cả","Truyện","Thơ"].map(x=>h`<${Chip} key=${x} on=${k===x} f=${()=>setK(x)}>${x}</${Chip}>`)}</div>
+<div className="text-sm mb-1">Mức độ</div><div className="flex gap-2 flex-wrap mb-2">${["Tất cả",...LV].map(x=>h`<${Chip} key=${x} on=${lv===x} f=${()=>setLv(x)}>${x}</${Chip}>`)}</div>
+<div className="flex gap-2 flex-wrap"><${Chip} on=${onlyFav} f=${()=>setOnlyFav(!onlyFav)}>❤️ Yêu thích (${fv.length})</${Chip}><button className="btn2" onClick=${pick}>🎲 Chọn giúp em một bài</button></div></div>
+<div className="text-sm mb-2">Có ${list.length} bài phù hợp</div>
+${list.map(x=>h`<div key=${x.t} className="card mb-3"><div className="flex items-center gap-2"><button className="flex-1 text-left font-semibold" style=${{minHeight:44}} onClick=${()=>{setO(o===x.t?null:x.t);setG(null)}}>${ICON[x.lv]} ${x.lv} · ${x.k}: ${x.t} ${o===x.t?"▲":"▼"}</button><button aria-label="Yêu thích" style=${{minWidth:44,minHeight:44,fontSize:22}} onClick=${()=>toggle(x.t)}>${fv.includes(x.t)?"❤️":"🤍"}</button></div>
+${o===x.t&&h`<div><div className="txt">${x.b}</div><div className="fb hint">💡 Tự soi lại: ${x.s}</div><button className="btn2 w-full mt-2" onClick=${()=>setG(g===x.t?null:x.t)}>${g===x.t?"Ẩn":"Xem"} gợi ý trả lời</button>${g===x.t&&h`<div className="fb ok">✅ Gợi ý: ${x.g}</div>`}</div>`}</div>`)}
+${list.length===0&&h`<div className="fb hint">Chưa có bài phù hợp. Em thử đổi bộ lọc nhé.</div>`}
+<div className="h2">Nhật kí tự đọc</div><${Diary}/></${Page}>`};
+const TABS=["Xuất phát","Bảng kiểm Truyện","Bảng kiểm Thơ","Trợ lý AI","Thư viện"],PG=[C1,C2,C3,C4,C5];
+function App(){const[t,setT]=useState(0);const go=i=>{setT(i);window.scrollTo(0,0)};const P=PG[t];
+  return h`<div><header className="hd"><div className="ttl">CẨM NANG SỐ TƯƠNG TÁC<small>Tự đọc hiểu văn bản mới</small></div>
+  <nav className="tabs">${TABS.map((x,i)=>h`<button key=${i} className=${"tab"+(i===t?" on":"")} onClick=${()=>go(i)}>Chương ${i+1} – ${x}</button>`)}</nav></header>
+  <main className="p-4 max-w-xl mx-auto"><${P} key=${t} next=${()=>go(t===4?0:t+1)}/></main></div>`}
+ReactDOM.createRoot(document.getElementById("root")).render(h`<${App}/>`);
+</script>
+</body>
+</html>
